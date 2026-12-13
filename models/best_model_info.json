@@ -1,0 +1,53 @@
+{
+  "model_name": "Polynomial Regression",
+  "best_parameters": {
+    "poly__degree": 3
+  },
+  "cv_rmse": 0.2921664396960931,
+  "test_rmse": 0.293187419702635,
+  "test_mae": 0.2540462571958112,
+  "test_r2": 0.9999787008660992,
+  "features": [
+    "Age",
+    "Height",
+    "Weight",
+    "Duration",
+    "Heart_Rate",
+    "Body_Temp",
+    "Gender_male"
+  ],
+  "feature_ranges": {
+    "Age": [
+      20.0,
+      79.0
+    ],
+    "Height": [
+      123.0,
+      218.0
+    ],
+    "Weight": [
+      36.0,
+      132.0
+    ],
+    "Duration": [
+      1.0,
+      30.0
+    ],
+    "Heart_Rate": [
+      67.0,
+      128.0
+    ],
+    "Body_Temp": [
+      37.1,
+      41.5
+    ],
+    "Gender_male": [
+      0.0,
+      1.0
+    ]
+  },
+  "target_range": [
+    1.0,
+    314.0
+  ]
+}
