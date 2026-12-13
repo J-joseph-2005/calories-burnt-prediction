@@ -3,8 +3,8 @@
 Run with:  streamlit run app.py
 
 The app reads exercise.csv and calories.csv from the same folder as this file,
-trains the tuned XGBoost model once, caches it, and also keeps a copy in
-model.joblib so later runs start instantly. If model.joblib is missing or
+trains the tuned XGBoost model once and keeps a copy in model.joblib so later
+runs start instantly (it is retrained if the settings in PARAMS change). If model.joblib is missing or
 unreadable, the model is trained on the first run.
 """
 
@@ -26,12 +26,12 @@ MODEL_FILE = os.path.join(HERE, "model.joblib")
 # Model inputs, in the same order the notebook used.
 FEATURES = ["Gender", "Age", "Height", "Weight", "Duration", "Heart_Rate", "Body_Temp"]
 
-# Exact settings GridSearchCV picked in the XGBoost notebook
-# (test RMSE ~1.26 kcal on the 3,000 held-out rows).
+# Exact settings GridSearchCV picked in Cal_XGBOOST.ipynb
+# (test RMSE ~1.20 kcal on the 3,000 held-out rows).
 PARAMS = {
     "n_estimators": 1200,
-    "max_depth": 3,
-    "learning_rate": 0.1,
+    "max_depth": 5,
+    "learning_rate": 0.05,
     "random_state": 42,
 }
 
@@ -77,7 +77,7 @@ def train_model(df):
     model.fit(X_train, y_train)
 
     test_rmse = float(np.sqrt(mean_squared_error(y_test, model.predict(X_test))))
-    joblib.dump({"model": model, "test_rmse": test_rmse}, MODEL_FILE)
+    joblib.dump({"model": model, "test_rmse": test_rmse, "params": PARAMS}, MODEL_FILE)
     return model, test_rmse
 
 
@@ -87,6 +87,8 @@ def get_model():
     if os.path.isfile(MODEL_FILE):
         try:
             saved = joblib.load(MODEL_FILE)
+            if saved.get("params") != PARAMS:   # saved with other settings: retrain
+                raise ValueError("stale model file")
             return saved["model"], float(saved["test_rmse"])
         except Exception:
             pass  # unreadable or older file: fall through and retrain
